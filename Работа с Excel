@@ -1,0 +1,58 @@
+import pyexcel as pe
+
+# читает файлы
+file1 = pe.get_array(file_name="file1.xlsx")
+file2 = pe.get_array(file_name="file2.xlsx")
+
+headers1 = file1[0]
+headers2 = file2[0]
+
+data1 = file1[1:]
+data2 = file2[1:]
+
+# сравнивание столбцов
+cols = ["ID", "Name"]  # поменяй под себя
+
+# ищет индексы нужных столбцов
+indexes1 = [headers1.index(col) for col in cols]
+indexes2 = [headers2.index(col) for col in cols]
+
+result = []
+
+# проверка строк из первого файла
+for row1 in data1:
+    values1 = [row1[i] for i in indexes1]
+
+    found = False
+
+    for row2 in data2:
+        values2 = [row2[i] for i in indexes2]
+
+        if values1 == values2:
+            found = True
+            break
+
+    if not found:
+        result.append(values1 + ["only_in_file1"])
+
+# проверка строк второго файла
+for row2 in data2:
+    values2 = [row2[i] for i in indexes2]
+
+    found = False
+
+    for row1 in data1:
+        values1 = [row1[i] for i in indexes1]
+
+        if values2 == values1:
+            found = True
+            break
+
+    if not found:
+        result.append(values2 + ["only_in_file2"])
+
+# добавляет заголовки
+final_data = [cols + ["status"]] + result
+
+# сохранение результата
+pe.save_as(array=final_data, dest_file_name="result_pyexcel.xlsx")
